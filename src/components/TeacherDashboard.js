@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import PieChart from './PieChart';
-import BarChart from './BarChart';
+// import BarChart from './BarChart';
 
 function TeacherDashboard({ teacher, students, onLogout, onUpdateStudents, darkMode, toggleDarkMode, addNotification }) {
   const [selectedStudent, setSelectedStudent] = useState(null);

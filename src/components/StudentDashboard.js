@@ -1,6 +1,6 @@
 import React from 'react';
 import PieChart from './PieChart';
-import BarChart from './BarChart';
+// import BarChart from './BarChart';
 
 function StudentDashboard({ student, onLogout, darkMode, toggleDarkMode, notifications }) {
   
