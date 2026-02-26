@@ -14,22 +14,23 @@ function App() {
 
   const initialData = useMemo(() => ({
     teachers: [
-      { id: 1, name: 'Dr. Sarah Williams', email: 'teacher@school.com', password: 'teacher123', department: 'Mathematics', avatar: '👩‍🏫' },
-      { id: 2, name: 'Prof. Robert Chen', email: 'robert@teacher.com', password: 'teacher123', department: 'Science', avatar: '👨‍🔬' },
-      { id: 3, name: 'Ms. Emily Davis', email: 'emily@teacher.com', password: 'teacher123', department: 'English', avatar: '👩‍💼' }
+      { id: 1, name: 'Dr. Sarah Williams', email: 'teacher@school.com', password: 'teacher123', department: 'Mathematics', avatar: '👩🏫' },
+      { id: 2, name: 'Prof. Robert Chen', email: 'robert@teacher.com', password: 'teacher123', department: 'Science', avatar: '👨🔬' },
+      { id: 3, name: 'Ms. Emily Davis', email: 'emily@teacher.com', password: 'teacher123', department: 'English', avatar: '👩💼' },
+      { id: 4, name: 'Dinesh Dhanasiri', email: 'Dhanasiridiensh@gmail.com', password: 'Dinesh@1234', department: 'Computer Science', avatar: '👨🏫' }
     ],
     students: [
-      { id: 1, name: 'John Doe', email: 'john@student.com', password: 'student123', teacherId: 1, avatar: '👨‍🎓', grade: 'A', gpa: 3.8, subjects: [
+      { id: 1, name: 'John Doe', email: 'john@student.com', password: 'student123', teacherId: 1, avatar: '👨🎓', grade: 'A', gpa: 3.8, subjects: [
         { name: 'Mathematics', scores: [85, 90, 78, 92, 88], assignments: 5, attendance: 95, lastUpdated: new Date().toISOString() },
         { name: 'Science', scores: [75, 80, 85, 78, 82], assignments: 5, attendance: 90, lastUpdated: new Date().toISOString() },
         { name: 'English', scores: [88, 92, 85, 90, 87], assignments: 5, attendance: 98, lastUpdated: new Date().toISOString() }
       ]},
-      { id: 2, name: 'Jane Smith', email: 'jane@student.com', password: 'student123', teacherId: 1, avatar: '👩‍🎓', grade: 'A+', gpa: 3.9, subjects: [
+      { id: 2, name: 'Jane Smith', email: 'jane@student.com', password: 'student123', teacherId: 1, avatar: '👩🎓', grade: 'A+', gpa: 3.9, subjects: [
         { name: 'Mathematics', scores: [92, 95, 88, 90, 93], assignments: 5, attendance: 98, lastUpdated: new Date().toISOString() },
         { name: 'Science', scores: [85, 88, 90, 87, 89], assignments: 5, attendance: 95, lastUpdated: new Date().toISOString() },
         { name: 'English', scores: [78, 82, 80, 85, 83], assignments: 5, attendance: 92, lastUpdated: new Date().toISOString() }
       ]},
-      { id: 3, name: 'Mike Johnson', email: 'mike@student.com', password: 'student123', teacherId: 1, avatar: '👨‍💻', grade: 'B', gpa: 3.2, subjects: [
+      { id: 3, name: 'Mike Johnson', email: 'mike@student.com', password: 'student123', teacherId: 1, avatar: '👨💻', grade: 'B', gpa: 3.2, subjects: [
         { name: 'Mathematics', scores: [70, 75, 72, 78, 76], assignments: 5, attendance: 85, lastUpdated: new Date().toISOString() },
         { name: 'Science', scores: [68, 72, 75, 70, 73], assignments: 5, attendance: 88, lastUpdated: new Date().toISOString() },
         { name: 'English', scores: [82, 85, 80, 88, 84], assignments: 5, attendance: 90, lastUpdated: new Date().toISOString() }
@@ -38,6 +39,31 @@ function App() {
         { name: 'Mathematics', scores: [88, 92, 85, 90, 87], assignments: 5, attendance: 96, lastUpdated: new Date().toISOString() },
         { name: 'Science', scores: [84, 89, 91, 86, 88], assignments: 5, attendance: 94, lastUpdated: new Date().toISOString() },
         { name: 'English', scores: [90, 93, 87, 91, 89], assignments: 5, attendance: 98, lastUpdated: new Date().toISOString() }
+      ]},
+      { id: 5, name: 'Rishitha Athota', email: 'Athotarishitha@gmail.com', password: 'Rishi@1234', teacherId: 1, avatar: '👩🎓', grade: 'A+', gpa: 3.9, subjects: [
+        { name: 'Mathematics', scores: [95, 93, 97, 94, 96], assignments: 5, attendance: 99, lastUpdated: new Date().toISOString() },
+        { name: 'Science', scores: [92, 94, 90, 95, 93], assignments: 5, attendance: 97, lastUpdated: new Date().toISOString() },
+        { name: 'English', scores: [89, 91, 93, 90, 92], assignments: 5, attendance: 98, lastUpdated: new Date().toISOString() }
+      ]},
+      { id: 6, name: 'Lahari Abburi', email: 'Abburilahari@gmail.com', password: 'Lahari@1234', teacherId: 1, avatar: '👩🎓', grade: 'A', gpa: 3.8, subjects: [
+        { name: 'Mathematics', scores: [86, 90, 88, 92, 89], assignments: 5, attendance: 95, lastUpdated: new Date().toISOString() },
+        { name: 'Science', scores: [87, 85, 91, 88, 90], assignments: 5, attendance: 93, lastUpdated: new Date().toISOString() },
+        { name: 'English', scores: [92, 89, 91, 87, 90], assignments: 5, attendance: 96, lastUpdated: new Date().toISOString() }
+      ]},
+      { id: 7, name: 'Poojitha Avirneni', email: 'Avirnenipoojitha@gmail.com', password: 'Pooji@1234', teacherId: 1, avatar: '👩🎓', grade: 'A', gpa: 3.7, subjects: [
+        { name: 'Mathematics', scores: [85, 88, 86, 90, 87], assignments: 5, attendance: 94, lastUpdated: new Date().toISOString() },
+        { name: 'Science', scores: [89, 87, 90, 85, 88], assignments: 5, attendance: 92, lastUpdated: new Date().toISOString() },
+        { name: 'English', scores: [88, 91, 86, 89, 87], assignments: 5, attendance: 95, lastUpdated: new Date().toISOString() }
+      ]},
+      { id: 8, name: 'Sai Krishna Sri Parvathaneni', email: 'Parvathanenisaikrishnasri@gmail.com', password: 'Sai@1234', teacherId: 1, avatar: '👩🎓', grade: 'A+', gpa: 3.9, subjects: [
+        { name: 'Mathematics', scores: [94, 96, 93, 95, 97], assignments: 5, attendance: 98, lastUpdated: new Date().toISOString() },
+        { name: 'Science', scores: [91, 93, 95, 92, 94], assignments: 5, attendance: 97, lastUpdated: new Date().toISOString() },
+        { name: 'English', scores: [90, 92, 89, 93, 91], assignments: 5, attendance: 96, lastUpdated: new Date().toISOString() }
+      ]},
+      { id: 9, name: 'Nanditha Avirneni', email: 'Avirneninanditha@gmail.com', password: 'Nandu@1234', teacherId: 1, avatar: '👩🎓', grade: 'A', gpa: 3.8, subjects: [
+        { name: 'Mathematics', scores: [87, 89, 91, 88, 90], assignments: 5, attendance: 96, lastUpdated: new Date().toISOString() },
+        { name: 'Science', scores: [90, 88, 92, 89, 91], assignments: 5, attendance: 94, lastUpdated: new Date().toISOString() },
+        { name: 'English', scores: [86, 90, 88, 91, 89], assignments: 5, attendance: 97, lastUpdated: new Date().toISOString() }
       ]}
     ],
     notifications: [
@@ -47,7 +73,6 @@ function App() {
   }), []);
 
   useEffect(() => {
-    // Clear localStorage for fresh start
     localStorage.removeItem('currentUser');
     localStorage.removeItem('teachers');
     localStorage.removeItem('students');
@@ -57,7 +82,6 @@ function App() {
     
     if (savedDarkMode) setDarkMode(JSON.parse(savedDarkMode));
     
-    // Always use fresh initial data
     setTeachers(initialData.teachers);
     setStudents(initialData.students);
     setNotifications(initialData.notifications);
@@ -74,6 +98,9 @@ function App() {
         name,
         email,
         password,
+        avatar: '👨🎓',
+        grade: 'N/A',
+        gpa: 0,
         subjects: [
           { name: 'Mathematics', scores: [], assignments: 0, attendance: 0 },
           { name: 'Science', scores: [], assignments: 0, attendance: 0 },
@@ -84,9 +111,22 @@ function App() {
       setStudents(updatedStudents);
       localStorage.setItem('students', JSON.stringify(updatedStudents));
       return true;
+    } else if (role === 'teacher') {
+      const newTeacher = {
+        id: teachers.length + 1,
+        name,
+        email,
+        password,
+        department: 'General',
+        avatar: '👨🏫'
+      };
+      const updatedTeachers = [...teachers, newTeacher];
+      setTeachers(updatedTeachers);
+      localStorage.setItem('teachers', JSON.stringify(updatedTeachers));
+      return true;
     }
     return false;
-  }, [students]);
+  }, [students, teachers]);
 
   const handleForgotPassword = useCallback((email, role) => {
     const users = role === 'teacher' ? teachers : students;

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import PieChart from './PieChart';
-// import BarChart from './BarChart';
 
 function TeacherDashboard({ teacher, students, onLogout, onUpdateStudents, darkMode, toggleDarkMode, addNotification }) {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newScore, setNewScore] = useState({ studentId: '', subject: '', score: '' });
+  const [activeTab, setActiveTab] = useState('analytics');
 
   const downloadReport = () => {
     const reportData = `
@@ -110,185 +110,229 @@ Generated on: ${new Date().toLocaleString()}
     ? (students.reduce((sum, s) => sum + parseFloat(getOverallAverage(s)), 0) / students.length).toFixed(2)
     : 0;
 
-  return (
-    <div>
-      <nav className="navbar">
-        <h1>📊 Teacher Dashboard</h1>
-        <div className="navbar-right">
-          <button className="btn btn-success" onClick={downloadReport} style={{ marginRight: '1rem', padding: '0.5rem 1rem' }}>
-            📥 Download Report
+  const renderDataAnalytics = () => (
+    <>
+      <div className="grid">
+        <div className="stat-card">
+          <h3>{students.length}</h3>
+          <p>Total Students</p>
+        </div>
+        <div className="stat-card">
+          <h3>{classAverage}%</h3>
+          <p>Class Average</p>
+        </div>
+        <div className="stat-card">
+          <h3>{students.filter(s => getOverallAverage(s) >= 75).length}</h3>
+          <p>High Performers</p>
+        </div>
+      </div>
+
+      <div className="card">
+        <PieChart 
+          data={students.map(s => ({
+            label: s.name.split(' ')[0],
+            value: parseFloat(getOverallAverage(s))
+          }))}
+          title="Class Performance Overview"
+        />
+      </div>
+
+      <div className="card">
+        <PieChart 
+          data={[
+            { label: 'Math', value: parseFloat((students.reduce((sum, s) => sum + parseFloat(calculateAverage(s.subjects.find(sub => sub.name === 'Mathematics')?.scores || [0])), 0) / students.length).toFixed(2)) },
+            { label: 'Science', value: parseFloat((students.reduce((sum, s) => sum + parseFloat(calculateAverage(s.subjects.find(sub => sub.name === 'Science')?.scores || [0])), 0) / students.length).toFixed(2)) },
+            { label: 'English', value: parseFloat((students.reduce((sum, s) => sum + parseFloat(calculateAverage(s.subjects.find(sub => sub.name === 'English')?.scores || [0])), 0) / students.length).toFixed(2)) }
+          ]}
+          title="Subject-wise Class Average"
+        />
+      </div>
+    </>
+  );
+
+  const renderStudentManagement = () => (
+    <>
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+          <h2>Student Performance Overview</h2>
+          <button className="btn btn-success" onClick={() => setShowAddForm(!showAddForm)}>
+            {showAddForm ? 'Cancel' : 'Add Score'}
           </button>
-          <button 
-            className="btn btn-secondary" 
-            onClick={toggleDarkMode}
-            style={{ marginRight: '1rem', padding: '0.5rem 1rem' }}
-          >
-            {darkMode ? '☀️' : '🌙'}
-          </button>
-          <span>Welcome, {teacher?.name || 'Teacher'}</span>
-          <button className="btn btn-secondary" onClick={onLogout}>Logout</button>
-        </div>
-      </nav>
-
-      <div className="container">
-        <div className="grid">
-          <div className="stat-card">
-            <h3>{students.length}</h3>
-            <p>Total Students</p>
-          </div>
-          <div className="stat-card">
-            <h3>{classAverage}%</h3>
-            <p>Class Average</p>
-          </div>
-          <div className="stat-card">
-            <h3>{students.filter(s => getOverallAverage(s) >= 75).length}</h3>
-            <p>High Performers</p>
-          </div>
         </div>
 
-        <div className="card">
-          <PieChart 
-            data={students.map(s => ({
-              label: s.name.split(' ')[0],
-              value: parseFloat(getOverallAverage(s))
-            }))}
-            title="Class Performance Overview (Pie Chart)"
-          />
-        </div>
-
-        <div className="card">
-          <PieChart 
-            data={[
-              { label: 'Math', value: parseFloat((students.reduce((sum, s) => sum + parseFloat(calculateAverage(s.subjects.find(sub => sub.name === 'Mathematics')?.scores || [0])), 0) / students.length).toFixed(2)) },
-              { label: 'Science', value: parseFloat((students.reduce((sum, s) => sum + parseFloat(calculateAverage(s.subjects.find(sub => sub.name === 'Science')?.scores || [0])), 0) / students.length).toFixed(2)) },
-              { label: 'English', value: parseFloat((students.reduce((sum, s) => sum + parseFloat(calculateAverage(s.subjects.find(sub => sub.name === 'English')?.scores || [0])), 0) / students.length).toFixed(2)) }
-            ]}
-            title="Subject-wise Class Average (Pie Chart)"
-          />
-        </div>
-
-        <div className="card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-            <h2>Student Performance Overview</h2>
-            <button className="btn btn-success" onClick={() => setShowAddForm(!showAddForm)}>
-              {showAddForm ? 'Cancel' : 'Add Score'}
-            </button>
-          </div>
-
-          {showAddForm && (
-            <div style={{ background: '#f7fafc', padding: '1.5rem', borderRadius: '8px', marginBottom: '1.5rem' }}>
-              <h3 style={{ marginBottom: '1rem' }}>Add New Score</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '1rem' }}>
-                <select value={newScore.studentId} onChange={(e) => setNewScore({...newScore, studentId: e.target.value})}>
-                  <option value="">Select Student</option>
-                  {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-                </select>
-                <select value={newScore.subject} onChange={(e) => setNewScore({...newScore, subject: e.target.value})}>
-                  <option value="">Select Subject</option>
-                  <option value="Mathematics">Mathematics</option>
-                  <option value="Science">Science</option>
-                  <option value="English">English</option>
-                </select>
-                <input 
-                  type="number" 
-                  placeholder="Score (0-100)" 
-                  min="0" 
-                  max="100"
-                  value={newScore.score}
-                  onChange={(e) => setNewScore({...newScore, score: e.target.value})}
-                />
-                <button className="btn btn-primary" onClick={handleAddScore}>Add</button>
-              </div>
-            </div>
-          )}
-
-          <table>
-            <thead>
-              <tr>
-                <th>Student Name</th>
-                <th>Overall Average</th>
-                <th>Performance</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map(student => {
-                const avg = getOverallAverage(student);
-                const performance = getPerformanceLevel(avg);
-                return (
-                  <tr key={student.id}>
-                    <td>{student.name}</td>
-                    <td>{avg}%</td>
-                    <td><span className={`badge ${performance.class}`}>{performance.level}</span></td>
-                    <td>
-                      <button 
-                        className="btn btn-primary" 
-                        style={{ padding: '0.4rem 1rem', fontSize: '0.9rem' }}
-                        onClick={() => setSelectedStudent(selectedStudent?.id === student.id ? null : student)}
-                      >
-                        {selectedStudent?.id === student.id ? 'Hide' : 'View Details'}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {selectedStudent && (
-          <div className="card">
-            <h2>Detailed Report: {selectedStudent.name}</h2>
-            
-            {selectedStudent.subjects.map(subject => {
-              const avg = calculateAverage(subject.scores);
-              return (
-                <div key={subject.name} style={{ marginBottom: '2rem' }}>
-                  <h3 style={{ color: '#4a5568', marginBottom: '1rem' }}>{subject.name}</h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-                    <div>
-                      <p style={{ color: '#718096', fontSize: '0.9rem' }}>Average Score</p>
-                      <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#667eea' }}>{avg}%</p>
-                    </div>
-                    <div>
-                      <p style={{ color: '#718096', fontSize: '0.9rem' }}>Assignments</p>
-                      <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#667eea' }}>{subject.assignments}</p>
-                    </div>
-                    <div>
-                      <p style={{ color: '#718096', fontSize: '0.9rem' }}>Attendance</p>
-                      <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#667eea' }}>{subject.attendance}%</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p style={{ color: '#718096', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Score History</p>
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                      {subject.scores.map((score, idx) => (
-                        <div key={idx} style={{ 
-                          background: '#667eea', 
-                          color: 'white', 
-                          padding: '0.5rem 1rem', 
-                          borderRadius: '8px',
-                          fontWeight: 'bold'
-                        }}>
-                          {score}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-
-            <div className="recommendations">
-              <h4>Recommendations</h4>
-              <ul>
-                {getRecommendations(selectedStudent).map((rec, idx) => (
-                  <li key={idx}>{rec}</li>
-                ))}
-              </ul>
+        {showAddForm && (
+          <div style={{ background: '#f7fafc', padding: '1.5rem', borderRadius: '8px', marginBottom: '1.5rem' }}>
+            <h3 style={{ marginBottom: '1rem' }}>Add New Score</h3>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '1rem' }}>
+              <select value={newScore.studentId} onChange={(e) => setNewScore({...newScore, studentId: e.target.value})}>
+                <option value="">Select Student</option>
+                {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <select value={newScore.subject} onChange={(e) => setNewScore({...newScore, subject: e.target.value})}>
+                <option value="">Select Subject</option>
+                <option value="Mathematics">Mathematics</option>
+                <option value="Science">Science</option>
+                <option value="English">English</option>
+              </select>
+              <input 
+                type="number" 
+                placeholder="Score (0-100)" 
+                min="0" 
+                max="100"
+                value={newScore.score}
+                onChange={(e) => setNewScore({...newScore, score: e.target.value})}
+              />
+              <button className="btn btn-primary" onClick={handleAddScore}>Add</button>
             </div>
           </div>
         )}
+
+        <table>
+          <thead>
+            <tr>
+              <th>Student Name</th>
+              <th>Overall Average</th>
+              <th>Performance</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {students.map(student => {
+              const avg = getOverallAverage(student);
+              const performance = getPerformanceLevel(avg);
+              return (
+                <tr key={student.id}>
+                  <td>{student.name}</td>
+                  <td>{avg}%</td>
+                  <td><span className={`badge ${performance.class}`}>{performance.level}</span></td>
+                  <td>
+                    <button 
+                      className="btn btn-primary" 
+                      style={{ padding: '0.4rem 1rem', fontSize: '0.9rem' }}
+                      onClick={() => setSelectedStudent(selectedStudent?.id === student.id ? null : student)}
+                    >
+                      {selectedStudent?.id === student.id ? 'Hide' : 'View Details'}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {selectedStudent && (
+        <div className="card">
+          <h2>Detailed Report: {selectedStudent.name}</h2>
+          
+          {selectedStudent.subjects.map(subject => {
+            const avg = calculateAverage(subject.scores);
+            return (
+              <div key={subject.name} style={{ marginBottom: '2rem' }}>
+                <h3 style={{ color: '#4a5568', marginBottom: '1rem' }}>{subject.name}</h3>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                  <div>
+                    <p style={{ color: '#718096', fontSize: '0.9rem' }}>Average Score</p>
+                    <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#667eea' }}>{avg}%</p>
+                  </div>
+                  <div>
+                    <p style={{ color: '#718096', fontSize: '0.9rem' }}>Assignments</p>
+                    <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#667eea' }}>{subject.assignments}</p>
+                  </div>
+                  <div>
+                    <p style={{ color: '#718096', fontSize: '0.9rem' }}>Attendance</p>
+                    <p style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#667eea' }}>{subject.attendance}%</p>
+                  </div>
+                </div>
+                <div>
+                  <p style={{ color: '#718096', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Score History</p>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    {subject.scores.map((score, idx) => (
+                      <div key={idx} style={{ 
+                        background: '#667eea', 
+                        color: 'white', 
+                        padding: '0.5rem 1rem', 
+                        borderRadius: '8px',
+                        fontWeight: 'bold'
+                      }}>
+                        {score}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="recommendations">
+            <h4>Recommendations</h4>
+            <ul>
+              {getRecommendations(selectedStudent).map((rec, idx) => (
+                <li key={idx}>{rec}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <div className="dashboard-wrapper">
+      <nav className="top-navbar">
+        <div className="navbar-brand">
+          <span className="brand-icon">📊</span>
+          <span className="brand-text">EduTrack Pro</span>
+        </div>
+        
+        <div className="nav-tabs">
+          <button 
+            className={`nav-tab ${activeTab === 'analytics' ? 'active' : ''}`}
+            onClick={() => setActiveTab('analytics')}
+          >
+            <span className="tab-icon">📊</span>
+            Data Analytics
+          </button>
+          <button 
+            className={`nav-tab ${activeTab === 'management' ? 'active' : ''}`}
+            onClick={() => setActiveTab('management')}
+          >
+            <span className="tab-icon">👥</span>
+            Student Management
+          </button>
+        </div>
+
+        <div className="navbar-actions">
+          <button className="action-btn" onClick={downloadReport} title="Download Report">
+            📥
+          </button>
+          <button className="action-btn" onClick={toggleDarkMode} title="Toggle Theme">
+            {darkMode ? '☀️' : '🌙'}
+          </button>
+          <div className="user-info">
+            <span className="user-avatar">{teacher.avatar || '👨🏫'}</span>
+            <span className="user-name">{teacher.name}</span>
+          </div>
+          <button className="btn-logout" onClick={onLogout}>Logout</button>
+        </div>
+      </nav>
+
+      <div className="dashboard-content">
+        <div className="content-header">
+          <h1>
+            {activeTab === 'analytics' && '📊 Data Analytics'}
+            {activeTab === 'management' && '👥 Student Management'}
+          </h1>
+          <p className="content-subtitle">
+            {activeTab === 'analytics' && 'Comprehensive overview of class performance'}
+            {activeTab === 'management' && 'Manage student scores and view detailed reports'}
+          </p>
+        </div>
+
+        <div className="tab-content">
+          {activeTab === 'analytics' && renderDataAnalytics()}
+          {activeTab === 'management' && renderStudentManagement()}
+        </div>
       </div>
     </div>
   );
